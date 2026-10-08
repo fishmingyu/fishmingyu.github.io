@@ -1,16 +1,7 @@
 ---
 layout: default
 title: blog
-pagination:
-enabled: true
-collection: posts
-permalink: /page/:num/
-per_page: 5
-sort_field: date
-sort_reverse: true
-trail:
-before: 1 # The number of links before the current page
-after: 3 # The number of links after the current page
+permalink: /blog/
 ---
 
 <div class="post">
@@ -36,8 +27,12 @@ after: 3 # The number of links after the current page
   </div>
   {% endif %}
 
+  {% if site.posts.size == 0 %}
+  <p class="text-muted">Nothing here yet — first notes coming soon.</p>
+  {% endif %}
+
   <ul class="post-list">
-    {% for post in paginator.posts %}
+    {% for post in site.posts %}
 
     {% if post.external_source == blank %}
     {% assign read_time = post.content | number_of_words | divided_by: 180 | plus: 1 %}
@@ -97,6 +92,5 @@ after: 3 # The number of links after the current page
     {% endfor %}
   </ul>
 
-  {% include pagination.html %}
 
 </div>
