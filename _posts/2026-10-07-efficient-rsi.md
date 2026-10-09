@@ -51,10 +51,10 @@ Verifier's rule predicts which tasks AI will solve first. The infrastructure que
 
 ## A simple accounting
 
-Take a parent solution $$x$$ with fitness $$f(x)$$ and a proposer $$q$$ that samples children $$y$$. Let $$p(x)$$ be the probability that a child beats its parent, and $$\mathbb{E}[\Delta \mid \text{success}]$$ the expected gain when it does. The number of verifications needed to climb from $$f_0$$ to $$f^*$$ is roughly
+Take a parent solution $$x$$ with fitness $$f(x)$$ and a proposer $$q$$ that samples children $$y$$. Let $$p(f)$$ be the probability that a child of a parent at fitness $$f$$ beats its parent, and $$\mathbb{E}[\Delta \mid \text{success}, f]$$ the expected gain when it does. The number of verifications needed to climb from $$f_0$$ to $$f^*$$ is roughly
 
 $$
-V \approx \int_{f_0}^{f^*} \frac{df}{p(f)\,\mathbb{E}[\Delta \mid f]}.
+V \approx \int_{f_0}^{f^*} \frac{df}{p(f)\,\mathbb{E}[\Delta \mid \text{success}, f]}.
 $$
 
 Everything people do to the proposer (in-context archives as in [FunSearch](https://www.nature.com/articles/s41586-023-06924-6) and [AlphaEvolve](https://arxiv.org/abs/2506.13131), RL on the weights, larger models) is an attempt to raise $$p$$. RL now shows up in two forms: test-time RL on a single problem, as in [ThetaEvolve](https://proceedings.mlr.press/v306/wang26ha.html) and [TTT-Discover](https://arxiv.org/abs/2601.16175), and post-training the search operators themselves, as [Frontis-MA1](https://arxiv.org/abs/2607.28568) does in the open [OpenRSI](https://github.com/FrontisAI/OpenRSI) stack, where the Draft, Improve, Debug, and Crossover operators are trained with execution-grounded SFT and online RL and then composed into long-horizon search. Everything people do to the evaluator (cascades, early stopping, cheaper proxies) is an attempt to lower the cost of each term in $$V$$.
