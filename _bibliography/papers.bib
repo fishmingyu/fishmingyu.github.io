@@ -7,6 +7,51 @@
 % 2026
 % -----------------------------------------------------------------------------
 
+@article{zhang2026silicongym,
+  title       = {SiliconGym: A Versatile Reinforcement Learning Environment for Agentic EDA},
+  author      = {Zhang, Hejia and Lu, Sheng and Ma, Yitong and Yu, Zhongming and Wu, Zhijing and Ni, Wentao and Ho, Chia-Tung and Zhao, Jishen},
+  journal     = {arXiv preprint arXiv:2611.25658},
+  year        = {2026},
+  abbr        = {arXiv},
+  bibtex_show = {true},
+  arxiv       = {2611.25658},
+  abstract    = {SiliconGym is a cross-task, cross-toolchain reinforcement learning environment for hardware design and verification agents. By decoupling versioned workspaces, budgeted execution, and acceptance-gated scoring, it scales from module-level RTL, testbench, and PPA tasks to multi-round repository repair and full-hierarchy SoC flows. Streaming dispatch overlaps tool checks with generation, finishing a 256-answer RL batch 21.9% faster than native ChipSeek, and interchangeable open-source and commercial backends show when open-source-trained gains survive commercial simulation and synthesis.}
+}
+
+@article{zhang2026mainconsistency,
+  title       = {Multi-Agent Memory Inconsistency: Where Factual Conflicts Disappear in LLM Agents},
+  author      = {Zhang, Hejia and Yu, Zhongming and Ding, Yimin and Chen, Wei-Ting and Yu, Hengjia and Ni, Wentao and Liu, Yijun and Xu, Cong and Chen, Xin and Yao, Matrix and Zhao, Fan and Zhao, Jishen},
+  journal     = {arXiv preprint arXiv:2611.22245},
+  year        = {2026},
+  abbr        = {arXiv},
+  bibtex_show = {true},
+  arxiv       = {2611.22245},
+  abstract    = {Multi-agent delegation spreads evidence collection across workers with separate contexts, so a fact one worker retrieves may never reach the lead that draws the joint conclusion. We introduce a benchmark and an evidence-flow profiler that plant controlled factual conflicts in document-review tasks. Requiring delegation raises retrieval of both conflicting claims from 50.2% to 68.7%, yet conflict detection falls from 16.2% to 13.2%: workers report both claims for only 35.2% of retrieved pairs, which makes worker-to-lead handoffs the central target for multi-agent memory consistency.}
+}
+
+@article{ni2026tileweave,
+  title       = {TileWeave: Heterogeneous Tiling for Sparse Prefill on Mobile SoCs},
+  author      = {Ni, Wentao and Cai, Hong and Lee, Mingu and Yu, Chihao and Yu, Zhongming and Zhang, Hejia and Zhang, Kangqi and Porikli, Fatih and Liu, Zhijian and Zhao, Jishen},
+  journal     = {arXiv preprint arXiv:2611.00408},
+  year        = {2026},
+  abbr        = {arXiv},
+  bibtex_show = {true},
+  arxiv       = {2611.00408},
+  abstract    = {Block-sparse attention cuts long-context prefill cost, but its irregular selections conflict with mobile NPUs' preference for large, regular tiles. TileWeave partitions sparse attention by cross-query reuse: highly shared key blocks run in coarse NPU tiles, while low-reuse blocks run on the GPU only for the query blocks that selected them, with an NPU-native pooled-key selector and a runtime that merges GPU partials into the NPU's output store. On Snapdragon SM8750 and SM8850 phones it delivers 1.35-3.23x faster full-model prefill than XAttention over 1k-16k tokens at matching accuracy.}
+}
+
+@inproceedings{yu2026physicalcost,
+  title       = {The Physical Cost of Context: Quality-Constrained Resource Accounting for Coding Agents},
+  author      = {Yu, Zhongming and Ma, Yitong and Yu, Hengjia and Yuan, Boqin and Lin, Xiangye and Zhang, Hejia and Zhao, Jishen},
+  booktitle   = {NeurIPS 2026 Workshop on Resource-Aware Agentic AI (RAAAI)},
+  year        = {2026},
+  abbr        = {NeurIPS-W},
+  bibtex_show = {true},
+  selected    = {true},
+  arxiv       = {2610.34763},
+  abstract    = {Coding agents resend a growing context on every model call, and context policies are usually judged by the prompt tokens they save. But a caching runtime prefills only the tokens after the longest cached prefix, so a shorter prompt can cost more if it rewrites cached history. Our quality-gated protocol splits executed prefill into logical prompt minus reused prefix and measures KV residency, time, and energy. Preloading retrieved context cuts model calls by 35.7% and a GPU-energy proxy by 33.2% against on-demand search, while keeping only the last five observations cuts prompt volume by 33.3% yet raises uncached prefill by 608.5% and fails the quality gate: policies save physical work by shortening the trajectory and multiply it by editing reusable history.}
+}
+
 @article{ye2026cake,
   title       = {{CAKE}: Compiler-Agent Co-Design for Frontier Kernel Evolution},
   author      = {Ye, Zihao and Huang, Yingyi and Jin, Hongyi and Hou, Bohan and Shao, Junru and Yu, Zhongming and Chen, Jinqi and Cowan, Meghan and Cao, Shiyi and Xing, Shanli and Chen, Hanfeng and Grover, Vinod and Chen, Tianqi and Ceze, Luis},
@@ -17,6 +62,17 @@
   selected    = {true},
   arxiv       = {2608.12629},
   abstract    = {CAKE co-designs GPU kernel agents with a compiler around CAKE IR, a typed, hardware-explicit schedule representation that exposes warp roles, memory movement, synchronization, and pipelines. Verification, cost modeling, and localized diagnostics turn recurring failures into reusable compiler and agent improvements. Across Flash-KMeans, Kimi Delta Attention, KNN, and KMeans, CAKE produces kernels competitive with or faster than tuned baselines across NVIDIA GPUs from Ampere through Blackwell.}
+}
+
+@article{zhang2026chorus,
+  title       = {CHORUS: Coverage-Guided Agentic RL and Policy Consolidation for Testbench Stimulus Generation},
+  author      = {Zhang, Hejia and Lu, Sheng and Wu, Zhijing and Ma, Yitong and Yu, Zhongming and Ni, Wentao and Ho, Chia-Tung and Zhao, Jishen},
+  journal     = {arXiv preprint arXiv:2608.10090},
+  year        = {2026},
+  abbr        = {arXiv},
+  bibtex_show = {true},
+  arxiv       = {2608.10090},
+  abstract    = {Testbenches written by LLMs can compile and run while leaving entire datapaths idle. CHORUS combines coverage-guided agentic RL with policy consolidation: starting from LLM4Cov's final checkpoint, it trains a policy to draft testbenches and repair its lowest-scoring draft from simulator feedback, raising CVDP-ECov agentic Pass@1 from 69.2% to 85.5%. Averaging the weights of policies that succeed on different designs yields one dense 4B model at 86.7%, and distillation from simulator-selected teachers reaches 88.0%, 13.5 points above DeepSeek-R1 (671B).}
 }
 
 @article{yu2026codenib,
@@ -84,12 +140,12 @@
   abstract    = {Existing memory benchmarks center on dialogue, leaving open how well LLM agents retain and use information across realistic agent-environment interaction involving states, actions, observations, and tool outputs. AMA-Bench targets this setting and reveals that current memory systems fail to preserve causal relationships and objective information, over-relying on similarity-based retrieval. Our AMA-Agent uses causality-graph construction and tool-augmented retrieval to reach 57.22% accuracy, outperforming the strongest baseline by 11.16%.}
 }
 
-@article{yu2026multiagentmemory,
+@inproceedings{yu2026multiagentmemory,
   title       = {Multi-Agent Memory from a Computer Architecture Perspective: Visions and Challenges Ahead},
   author      = {Yu, Zhongming and Yu, Naicheng and Zhang, Hejia and Ni, Wentao and Yin, Mingrui and Yang, Jiaying and Zhao, Yujie and Zhao, Jishen},
-  journal     = {arXiv preprint arXiv:2603.10062},
+  booktitle   = {Architecture 2.0 Workshop, co-located with ASPLOS 2026},
   year        = {2026},
-  abbr        = {arXiv},
+  abbr        = {ASPLOS-W},
   note        = {Position paper. Featured on ACM SIGARCH},
   bibtex_show = {true},
   selected    = {true},
