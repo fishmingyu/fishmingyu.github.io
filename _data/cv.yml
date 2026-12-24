@@ -36,7 +36,9 @@
   contents:
     - title: Deep Learning Compiler Intern
       institution: NVIDIA
-      year: Jun. 2026 - present
+      year: Jun. 2026 - Sep. 2026
+      description:
+        - Compiler-agent co-design for GPU kernel evolution.
     - title: Student Researcher
       institution: Google
       year: 2025

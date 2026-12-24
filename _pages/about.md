@@ -27,8 +27,9 @@ social: true
 ---
 
 I am a fifth-year Ph.D. candidate at UC San Diego, advised by
-[Prof. Jishen Zhao](https://cseweb.ucsd.edu/~jzhao/), and since June 2026 a
-**Deep Learning Compiler Intern** at NVIDIA.
+[Prof. Jishen Zhao](https://cseweb.ucsd.edu/~jzhao/). From June to September
+2026 I was a Deep Learning Compiler Intern at NVIDIA, working on
+compiler-agent co-design for GPU kernels.
 Before UCSD I received my B.E. from the Department of Electronic Engineering at
 Tsinghua University.
 
