@@ -38,6 +38,14 @@
   url: https://link.springer.com/journal/42514
   color: "#4a5568"
 
+"NeurIPS-W":
+  url: https://neurips.cc/
+  color: "#5b4a8a"
+
+"ASPLOS-W":
+  url: https://www.asplos-conference.org/
+  color: "#2f6b4f"
+
 "arXiv":
   url: https://arxiv.org/
   color: "#3d4451"
