@@ -102,9 +102,13 @@ For scheduling, the distinction matters: a synchronous batch waits for its slowe
 
 ### What that does to the loop
 
-From the first target to the last, the proposal stays about the same size, a diff to some code, while the time to verify it grows by many orders of magnitude. The diagram below shows what that does to the loop. Each row is the same wall-clock window filled with iterations of propose (amber) then verify (teal). Pick a task, then speed up one side.
+From the first target to the last, the proposal stays about the same size, a diff to some code, while the time to verify it grows by many orders of magnitude. The diagram below shows what that does to the loop. Each row is the same wall-clock window filled with iterations of propose (grey) then verify (teal). Pick a task, then speed up one side.
 
 <figure class="rsiv" id="rv-demo-loop">
+  <div class="rv-head">
+    <h4 class="rv-title">Where an iteration's time goes</h4>
+    <p class="rv-dek">Once verification fills the iteration, faster generation barely moves the loop.</p>
+  </div>
   <div class="rv-box">
     <div class="rv-steps" role="group" aria-label="Task and speedups">
       <button type="button" data-task="math" aria-pressed="false">math-like</button>
@@ -115,14 +119,15 @@ From the first target to the last, the proposal stays about the same size, a dif
       <button type="button" data-toggle="ver" aria-pressed="false">10× faster verification</button>
       <button type="button" data-toggle="proxy" aria-pressed="false">cheap proxy, 1 in 5 checked fully</button>
     </div>
-    <div class="rv-diagram-host"></div>
     <div class="rv-legend" aria-label="Timeline legend">
       <span><i class="rv-key-gen"></i>Propose</span>
       <span><i class="rv-key-ver"></i>Verify: ground truth</span>
       <span><i class="rv-key-proxy"></i>Verify: proxy</span>
     </div>
-    <figcaption class="rv-step-caption"></figcaption>
+    <div class="rv-diagram-host"></div>
   </div>
+  <p class="rv-src"><b>Schematic</b><span>Verification takes 5%, 50% and 95% of an iteration in the three tasks; the proxy costs 5% of a full check.</span></p>
+  <figcaption class="rv-step-caption"></figcaption>
 </figure>
 
 The diagram is Amdahl's law applied to the loop. Speeding up the side that dominates an iteration is the only speedup that counts, and for anything that involves training, that side is verification. A cheap proxy helps, but only up to the rounds that still need ground truth.
@@ -140,6 +145,10 @@ The diagram shows only the first cost. The other two multiply it, and the second
 Latency can be bought: more GPUs, more sandboxes, caching, replay. Noise is different. A verification is a measurement, and the information it carries is set by the ratio between the effect you are looking for and the noise around it. When a child's true gain is $$\delta$$ and one run has noise $$\sigma$$, the number of runs needed for a reliable verdict grows like $$\sigma^2/\delta^2$$. Near the frontier the gains get smaller, so every halving of $$\delta$$ costs four times as many runs.
 
 <figure class="rsiv" id="rv-demo-noise">
+  <div class="rv-head">
+    <h4 class="rv-title">The cost of a reliable verdict</h4>
+    <p class="rv-dek">Runs grow like σ²/δ²: halve the effect and the runs quadruple. Pairing lowers the curve, not its slope.</p>
+  </div>
   <div class="rv-box">
     <div class="rv-steps" role="group" aria-label="Effect size and pairing">
       <label class="rv-inline-control" style="margin-left:0">effect size δ/σ <output class="n-d-out"></output> <input type="range" class="n-d" min="-1.3" max="0.3" step="0.01" value="-0.699"></label>
@@ -147,8 +156,9 @@ Latency can be bought: more GPUs, more sandboxes, caching, replay. Noise is diff
       <button type="button" data-toggle="paired" aria-pressed="false">paired control</button>
     </div>
     <div class="rv-diagram-host"></div>
-    <figcaption class="rv-step-caption"></figcaption>
   </div>
+  <p class="rv-src"><b>Model</b><span>Gaussian run noise; one-sided test at 5% false positives and 80% power; the paired control removes ρ = 0.9 of the variance.</span></p>
+  <figcaption class="rv-step-caption"></figcaption>
 </figure>
 
 A **paired control** means the child and its reference are measured under the same randomness: the same seed, the same data order, the same hardware, run back to back. For training, the reference is the null-edit sibling described [below](#paired-comparisons-raise-information-per-verification); for kernels, it is the parent timed in interleaved A/B runs on the same GPU. Noise that both runs share then cancels when you subtract them. If a fraction $$\rho$$ of each run's variance is shared, the variance of the measured difference falls from $$2\sigma^2$$ to $$2(1-\rho)\sigma^2$$. The diagram uses $$\rho = 0.9$$, and a "reliable verdict" means a one-sided test at 5% false positives with 80% power. The exact constants do not matter. The slope does: no amount of parallel hardware changes the $$1/\delta^2$$ law, it only pays for it.
@@ -208,6 +218,10 @@ So a cache hit has to depend on whether a change crosses the locality boundary, 
 Locality can also be made into a tool. Run the parent megakernel once on a real workload and record the tensors that cross the boundary of each region of its task graph. When an edit touches region $$R$$, replay only $$R$$ on its recorded inputs and compare against its recorded outputs.
 
 <figure class="rsiv" id="rv-demo-replay">
+  <div class="rv-head">
+    <h4 class="rv-title">Boundary graph replay</h4>
+    <p class="rv-dek">Record what crosses each region boundary once, then check an edit by replaying only the region it touches.</p>
+  </div>
   <div class="rv-box">
     <div class="rv-steps" role="group" aria-label="Replay steps">
       <button type="button">1 · Record</button>
@@ -216,8 +230,9 @@ Locality can also be made into a tool. Run the parent megakernel once on a real 
       <button type="button">4 · What replay can't see</button>
     </div>
     <div class="rv-diagram-host"></div>
-    <figcaption class="rv-step-caption"></figcaption>
   </div>
+  <p class="rv-src"><b>Schematic</b><span>One layer of a fused decode megakernel, split into five regions; the drift curves are illustrative.</span></p>
+  <figcaption class="rv-step-caption"></figcaption>
 </figure>
 
 This buys three things. The check is cheap, because it runs one region instead of a full decode. A failure is localized to the region that was edited. And the inputs are real activations from a real workload rather than random tensors, so they exercise value ranges and edge cases that random inputs miss. The cache key is (region code hash, boundary tensor hash), so the recording is shared by every child that edits the same region of the same parent.
@@ -235,6 +250,10 @@ Neural architecture search ran into this first. [Zoph and Le](https://arxiv.org/
 Making this work in an open program space needs an **inheritance resolver** that decides, module by module, what a child may reuse:
 
 <figure class="rsiv" id="rv-demo-automl">
+  <div class="rv-head">
+    <h4 class="rv-title">What a child inherits</h4>
+    <p class="rv-dek">An inheritance resolver decides, module by module, what a child may reuse, and refuses when reuse would leak data.</p>
+  </div>
   <div class="rv-box">
     <div class="rv-steps" role="group" aria-label="Kind of edit">
       <button type="button" data-inh="hp" class="is-active" aria-pressed="true">change the learning rate</button>
@@ -244,8 +263,9 @@ Making this work in an open program space needs an **inheritance resolver** that
       <button type="button" data-inh="split" aria-pressed="false">change the data split</button>
     </div>
     <div class="rv-diagram-host"></div>
-    <figcaption class="rv-step-caption"></figcaption>
   </div>
+  <p class="rv-src"><b>Schematic</b><span>A four-module network; the loss curves are illustrative, not measured.</span></p>
+  <figcaption class="rv-step-caption"></figcaption>
 </figure>
 
 The rules behind the diagram:
@@ -264,6 +284,10 @@ The open question is ranking fidelity. [Yu et al.](https://arxiv.org/abs/1902.08
 A child that inherits weights and trains $$k$$ more steps will usually beat its parent simply because it trained longer, so a learning proposer is rewarded for near-no-op edits. The cheapest fix I know is a **null-edit sibling**: for each parent, also run "same code, $$k$$ more steps" with the same LR schedule and optimizer state, and score children against that control. One control per parent, shared by all its children.
 
 <figure class="rsiv" id="rv-demo-control">
+  <div class="rv-head">
+    <h4 class="rv-title">The null-edit sibling</h4>
+    <p class="rv-dek">Score a child against a sibling that trained the same k extra steps, not against its parent.</p>
+  </div>
   <div class="rv-box">
     <div class="rv-steps" role="group" aria-label="Kind of edit">
       <button type="button" data-edit="real" aria-pressed="false">real improvement</button>
@@ -272,8 +296,9 @@ A child that inherits weights and trains $$k$$ more steps will usually beat its 
       <label class="rv-inline-control">extra steps k <input type="range" class="c-k" min="6" max="60" step="1" value="30"></label>
     </div>
     <div class="rv-diagram-host"></div>
-    <figcaption class="rv-step-caption"></figcaption>
   </div>
+  <p class="rv-src"><b>Schematic</b><span>Illustrative loss curves; both reward rows share one zero and one scale.</span></p>
+  <figcaption class="rv-step-caption"></figcaption>
 </figure>
 
 The kernel equivalent is interleaved A/B timing on the same GPU, which cancels thermal and clock drift.

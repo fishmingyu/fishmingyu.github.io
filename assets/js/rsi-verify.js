@@ -1,5 +1,7 @@
 // Mechanism diagrams for the "Is infra ready for RSI?" post.
 // They are schematics: shapes and proportions are illustrative, not measurements.
+// Colour roles (see rsi-verify.css): the accent marks verification and the mechanism the text
+// argues for, ink what it is compared against, grey the baseline, the proposer and what is given.
 (function () {
   "use strict";
 
@@ -53,31 +55,32 @@
 
   function drawLoop(root, st) {
     var host = root.querySelector(".rv-diagram-host");
-    var W = Math.max(280, host.clientWidth), H = 186;
+    var W = Math.max(280, host.clientWidth), H = 178;
     var svg = figSvg(host, W, H, "Two timelines over the same wall-clock window: iterations of propose then verify, today and after the chosen speedups.");
-    var x0 = 52, x1 = W - 52, WINDOW = 3;
+    var x0 = 52, x1 = W - 56, WINDOW = 3;
     var x = linScale(0, WINDOW, x0, x1);
     var share = LOOP_SHARE[st.task];
     var rows = [
-      { label: "today", y: 52, rounds: loopRounds(share, {}, WINDOW) },
-      { label: "after", y: 132, rounds: loopRounds(share, st, WINDOW) }
+      { label: "today", y: 40, rounds: loopRounds(share, {}, WINDOW) },
+      { label: "after", y: 116, rounds: loopRounds(share, st, WINDOW) }
     ];
-    text(svg, x0, 22, W < 450 ? "equal time window" : "same wall-clock window →", "rv-axis", "start");
-    el("line", { x1: x1, x2: x1, y1: 30, y2: 176, "class": "rv-guide" }, svg);
+    text(svg, x0, 16, W < 450 ? "equal time window" : "same wall-clock window →", "rv-axis", "start");
+    text(svg, x1 + 10, 16, "rounds", "rv-axis", "start");
+    el("line", { x1: x0, x2: x0, y1: 26, y2: 168, "class": "rv-guide" }, svg);
+    el("line", { x1: x1, x2: x1, y1: 26, y2: 168, "class": "rv-guide" }, svg);
     rows.forEach(function (r) {
-      var bh = 30;
-      text(svg, x0 - 12, r.y + bh / 2 + 5, r.label, "rv-dlabel", "end");
-      el("rect", { x: x0, y: r.y, width: x1 - x0, height: bh, rx: 4, "class": "rv-track" }, svg);
+      var bh = 28;
+      text(svg, x0 - 12, r.y + bh / 2 + 4, r.label, "rv-dlabel", "end");
+      el("rect", { x: x0, y: r.y, width: x1 - x0, height: bh, "class": "rv-track" }, svg);
       r.rounds.forEach(function (it) {
         var gx = x(it.t), gw = x(it.t + it.g) - gx, vw = x(it.t + it.g + it.v) - x(it.t + it.g);
         var gap = Math.min(1, gw / 4);
-        if (gw > 0.3) el("rect", { x: gx + gap, y: r.y, width: Math.max(0.3, gw - 2 * gap), height: bh, rx: 2, "class": "rv-blk-gen" }, svg);
-        el("rect", { x: gx + gw, y: r.y, width: Math.max(0.6, vw - gap), height: bh, rx: 2,
+        if (gw > 0.3) el("rect", { x: gx + gap, y: r.y, width: Math.max(0.3, gw - 2 * gap), height: bh, "class": "rv-blk-gen" }, svg);
+        el("rect", { x: gx + gw, y: r.y, width: Math.max(0.6, vw - gap), height: bh,
           "class": it.full ? "rv-blk-ver" : "rv-blk-proxy" }, svg);
       });
-      text(svg, x1 + 8, r.y + bh / 2 + 5, String(r.rounds.length), "rv-dlabel-strong", "start");
+      text(svg, x1 + 10, r.y + bh / 2 + 4.5, String(r.rounds.length), "rv-count", "start");
     });
-    text(svg, x1 + 8, 22, "rounds", "rv-axis", "start");
     var a = rows[0].rounds.length, b = rows[1].rounds.length;
     var name = LOOP_NAME[st.task];
     var msg = name.charAt(0).toUpperCase() + name.slice(1) + " task (" + Math.round(share * 100) + "% of an iteration is verification): " + a + " → " + b + " rounds in the same window. ";
@@ -105,24 +108,31 @@
   }
 
   // ---------- mechanism diagrams: shared pieces ----------
-  // Arrowhead markers, one per colour role, scoped to a single svg by prefix.
+  // Small solid arrowheads, one per colour role, scoped to a single svg by prefix.
   function markers(svg, pfx) {
     var defs = el("defs", {}, svg);
-    ["ink", "ver", "gen", "faint"].forEach(function (c) {
-      var m = el("marker", { id: pfx + "-" + c, viewBox: "0 0 10 10", refX: 9, refY: 5,
-        markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
-      el("path", { d: "M0 0L10 5L0 10z", "class": "mk-" + c }, m);
+    ["ink", "acc", "faint"].forEach(function (c) {
+      var m = el("marker", { id: pfx + "-" + c, viewBox: "0 0 10 10", refX: 10, refY: 5,
+        markerWidth: 7, markerHeight: 7, markerUnits: "userSpaceOnUse", orient: "auto-start-reverse" }, defs);
+      el("path", { d: "M0 1L10 5L0 9z", "class": "mk-" + c }, m);
     });
     return function (c) { return "url(#" + pfx + "-" + c + ")"; };
   }
   function arrow(svg, d, cls, mk, c) {
     return el("path", { d: d, "class": cls, "marker-end": mk(c) }, svg);
   }
+  // Diagonal hatching for an area that should read as "wrong", without a second hue.
+  function hatch(svg, id) {
+    var defs = el("defs", {}, svg);
+    var p = el("pattern", { id: id, width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+    el("line", { x1: 0, y1: 0, x2: 0, y2: 5, "class": "rv-hatch-line" }, p);
+    return "url(#" + id + ")";
+  }
   // A small grid of cells standing in for a tensor.
   function tensor(svg, x, y, cls, seed) {
     var r = rng(seed || 1), s = 6, g = el("g", { "class": cls }, svg);
     for (var i = 0; i < 3; i++) for (var j = 0; j < 4; j++) {
-      el("rect", { x: x + j * (s + 1), y: y + i * (s + 1), width: s, height: s, rx: 1,
+      el("rect", { x: x + j * (s + 1), y: y + i * (s + 1), width: s, height: s,
         "fill-opacity": (0.35 + 0.65 * r()).toFixed(2) }, g);
     }
     return g;
@@ -134,10 +144,15 @@
   }
   function badge(svg, x, y, str, cls) {
     var g = el("g", { "class": "rv-badge " + cls }, svg);
-    var w = str.length * 7.4 + 20;
-    el("rect", { x: x - w / 2, y: y - 11, width: w, height: 22, rx: 11 }, g);
+    var w = str.length * 6.4 + 16;
+    el("rect", { x: x - w / 2, y: y - 10, width: w, height: 20 }, g);
     text(g, x, y + 4, str, "rv-badge-text", "middle");
     return g;
+  }
+  // A numbered disc marking the order of operations.
+  function disc(svg, x, y, n) {
+    el("circle", { cx: x, cy: y, r: 8, "class": "rv-disc" }, svg);
+    text(svg, x, y + 3.5, String(n), "rv-disc-text", "middle");
   }
 
   function splitPanels(host, leftTitle, rightTitle) {
@@ -157,7 +172,8 @@
     });
   }
 
-  function legend(panel, entries) {
+  // Legend above the drawing, as in the reference figures.
+  function legend(p, entries) {
     var list = document.createElement("div");
     list.className = "rv-legend";
     entries.forEach(function (entry) {
@@ -167,7 +183,7 @@
       item.appendChild(document.createTextNode(entry[1]));
       list.appendChild(item);
     });
-    panel.appendChild(list);
+    p.panel.insertBefore(list, p.canvas);
   }
 
   function htmlNode(parent, tag, cls, value) {
@@ -192,43 +208,51 @@
   var RP_EDGE = ["x̂", "qkv", "attn", "h"];
   var RP_STEPS = [
     "Run the parent megakernel once on a real workload. Every tensor that crosses a region boundary is copied into the boundary store, keyed by the parent's hash and the edge.",
-    "The child edits Attention. Only Attention′ runs: it reads the recorded qkv from the store, and its output is compared with the recorded attn, bitwise if the edit should preserve numerics, within tolerance otherwise. No full decode runs.",
+    "The child edits Attention. (1) The recorded qkv is read from the store, (2) only Attention′ runs on it, and (3) its output is compared with the recorded attn, bitwise if the edit should preserve numerics, within tolerance otherwise. No full decode runs.",
     "Small numerical differences, such as bf16 rounding or a reordered reduction, are carried from region to region and from token to token in the fused decode, and they compound until a greedy token flips. Replay resets every region's inputs to the recorded reference, so it measures each region's own error without that compounding. It can say where drift starts; whether the accumulated drift stays inside the budget is a property of the full decode.",
     "Replay only sees Attention′ in isolation. If the edit changes shared memory or a barrier that O-proj also uses, Attention′ still matches its recording, but O-proj breaks inside the fused kernel. Only the periodic end-to-end run catches it."
   ];
+
+  function markStep(root, step) {
+    root.querySelector(".rv-step-caption").textContent = RP_STEPS[step];
+    root.querySelectorAll(".rv-steps button").forEach(function (b, i) {
+      b.classList.toggle("is-active", i === step);
+      b.setAttribute("aria-pressed", i === step ? "true" : "false");
+    });
+  }
 
   // Step 3: numerical drift. Per-region error is small; carried through the
   // fused decode it compounds until a greedy token flips. Shapes are illustrative.
   function drawReplayDrift(root) {
     var host = root.querySelector(".rv-diagram-host");
-    var W = Math.max(300, Math.min(720, host.clientWidth || 720)), H = 340;
+    var W = Math.max(300, Math.min(720, host.clientWidth || 720)), H = 330;
     var svg = figSvg(host, W, H, "Numerical drift: each region's own error stays small under replay, while the error carried through a full decode compounds until a token flips.");
-    var nar = W < 600, x0 = 48, x1 = W - 14, y0 = 74, y1 = 300, N = 60;
+    var nar = W < 600, x0 = 48, x1 = W - 14, y0 = 70, y1 = 292, N = 60;
     var x = linScale(0, N, x0, x1);
     var ly = function (v) { return y1 - (Math.log10(v) + 4) / 4 * (y1 - y0); };   // 1e-4 .. 1
-    text(svg, x0 - 40, 18, "deviation from the reference model (log scale)", "rv-dlabel-strong", "start");
     // legend row
     var lg = [["rv-curve-ink", "child, full decode"], ["rv-curve-ghost", "parent, full decode"], ["dot", "replay: each region alone"]];
-    var lx = x0 - 40, lyy = 44;
+    var lx = 6, lyy = 14;
     lg.forEach(function (l) {
       if (l[0] === "dot") el("circle", { cx: lx + 8, cy: lyy - 4, r: 4, "class": "rv-pt-replay" }, svg);
       else el("line", { x1: lx, x2: lx + 18, y1: lyy - 4, y2: lyy - 4, "class": l[0] }, svg);
       text(svg, lx + 24, lyy, l[1], "rv-elabel", "start");
-      lx += 24 + l[1].length * 6.8 + (nar ? 10 : 22);
-      if (nar && lx > W - 120) { lx = x0 - 40; lyy += 18; }
+      lx += 24 + l[1].length * 5.7 + (nar ? 10 : 22);
+      if (nar && lx > W - 120) { lx = 6; lyy += 18; }
     });
+    text(svg, x0 - 42, y0 - 18, "deviation from the reference (log)", "rv-axis", "start");
     [[1e-4, "1e-4"], [1e-3, "1e-3"], [1e-2, "1e-2"], [1e-1, "0.1"], [1, "1"]].forEach(function (t) {
-      el("line", { x1: x0, x2: x1, y1: ly(t[0]), y2: ly(t[0]), "class": "rv-guide" }, svg);
-      text(svg, x0 - 6, ly(t[0]) + 4, t[1], "rv-axis", "end");
+      el("line", { x1: x0, x2: x1, y1: ly(t[0]), y2: ly(t[0]), "class": "rv-grid" }, svg);
+      text(svg, x0 - 8, ly(t[0]) + 4, t[1], "rv-tick", "end");
     });
     el("line", { x1: x0, x2: x1, y1: y1, y2: y1, "class": "rv-axisline" }, svg);
-    text(svg, x1, y1 + 18, "layers × decode steps →", "rv-axis", "end");
+    text(svg, x1, y1 + 20, "layers × decode steps →", "rv-axis", "end");
     // budgets
     var tol = 3e-3, flip = 0.1;
     el("line", { x1: x0, x2: x1, y1: ly(tol), y2: ly(tol), "class": "rv-tol" }, svg);
     el("line", { x1: x0, x2: x1, y1: ly(flip), y2: ly(flip), "class": "rv-flip" }, svg);
-    text(svg, x1, ly(tol) - 6, "per-region tolerance", "rv-elabel-ver", "end");
-    text(svg, x0 + 4, ly(flip) - 6, "logit margin", "rv-elabel-gen", "start");
+    text(svg, x1, ly(tol) - 6, "per-region tolerance", "rv-elabel-acc rv-halo", "end");
+    text(svg, x0 + 4, ly(flip) - 6, "logit margin", "rv-elabel rv-halo", "start");
     // fused decode: error carried forward and compounding
     function curve(e0, g) {
       var d = "";
@@ -238,21 +262,16 @@
     el("path", { d: curve(2e-4, 0.105), "class": "rv-curve-ghost" }, svg);
     el("path", { d: curve(3e-4, 0.135), "class": "rv-curve-ink" }, svg);
     var tf = Math.log(flip / 3e-4) / 0.135;
-    el("circle", { cx: x(tf), cy: ly(flip), r: 5, "class": "rv-pt-gen" }, svg);
+    el("circle", { cx: x(tf), cy: ly(flip), r: 4.5, "class": "rv-pt-ink" }, svg);
     badge(svg, Math.min(x(tf) - 10, x1 - 80), ly(flip) + 24, "greedy token flips", "is-fail");
     // replay: each region's own error with inputs reset to the recordings
     var r = rng(5);
     for (var t = 1; t < N; t += 3) {
       var own = (t === 13 ? 9e-4 : 1.5e-4 + 3e-4 * r());
-      el("circle", { cx: x(t), cy: ly(own), r: t === 13 ? 5 : 3.5, "class": t === 13 ? "rv-pt-ver" : "rv-pt-replay" }, svg);
+      el("circle", { cx: x(t), cy: ly(own), r: t === 13 ? 4.5 : 3.25, "class": t === 13 ? "rv-pt-acc" : "rv-pt-replay" }, svg);
     }
-    text(svg, x(13) + 8, ly(9e-4) - 8, nar ? "Attention′: in tolerance" : "Attention′ replayed: within tolerance", "rv-elabel-ver", "start");
-
-    root.querySelector(".rv-step-caption").textContent = RP_STEPS[2];
-    root.querySelectorAll(".rv-steps button").forEach(function (b, i) {
-      b.classList.toggle("is-active", i === 2);
-      b.setAttribute("aria-pressed", i === 2 ? "true" : "false");
-    });
+    text(svg, x(13) + 8, ly(9e-4) - 8, nar ? "Attention′: in tolerance" : "Attention′ replayed: within tolerance", "rv-elabel-acc rv-halo", "start");
+    markStep(root, 2);
   }
 
   function drawReplayStacked(root, step) {
@@ -261,9 +280,9 @@
     var mk = markers(svg, "rpm"), bx = 12, bw = Math.min(126, (W - 60) / 2), bh = 42;
     var center = bx + bw / 2, sx = W - 102, sw = 90, sy = 34;
     var ry = function (i) { return 44 + i * 70; };
-    text(svg, center, 16, step === 3 ? "full decode" : "regions", step === 3 ? "rv-elabel-gen" : "rv-dlabel", "middle");
+    text(svg, center, 16, step === 3 ? "full decode" : "regions", step === 3 ? "rv-dlabel-strong" : "rv-dlabel", "middle");
     text(svg, sx + sw / 2, 16, "cache", "rv-dlabel", "middle");
-    el("rect", { x: sx, y: sy, width: sw, height: 378, rx: 8, "class": "rv-store" }, svg);
+    el("rect", { x: sx, y: sy, width: sw, height: 378, "class": "rv-store" }, svg);
     text(svg, sx + sw / 2, 55, "boundary", "rv-elabel-faint", "middle");
     text(svg, sx + sw / 2, 69, "tensors", "rv-elabel-faint", "middle");
     RP.forEach(function (name, i) {
@@ -272,73 +291,72 @@
       else if (step === 1) cls += " is-dim";
       else if (step === 3 && i === 3) cls += " is-broken";
       var group = el("g", { "class": cls }, svg);
-      el("rect", { x: bx, y: ry(i), width: bw, height: bh, rx: 7 }, group);
-      text(group, center, ry(i) + 26, name + (step >= 1 && i === 2 ? "′" : ""), "rv-region-label", "middle");
+      el("rect", { x: bx, y: ry(i), width: bw, height: bh }, group);
+      text(group, center, ry(i) + 25, name + (step >= 1 && i === 2 ? "′" : ""), "rv-region-label", "middle");
       if (i < 4) {
-        arrow(svg, "M" + center + " " + (ry(i) + bh + 2) + "V" + (ry(i + 1) - 4), step === 1 ? "rv-a-faint" : "rv-a-ink", mk, step === 1 ? "faint" : "ink");
+        arrow(svg, "M" + center + " " + (ry(i) + bh + 2) + "V" + (ry(i + 1) - 3), step === 1 ? "rv-a-faint" : "rv-a-ink", mk, step === 1 ? "faint" : "ink");
         var edgeY = ry(i) + bh + 14;
         text(svg, center + 7, edgeY - 4, RP_EDGE[i], "rv-elabel");
         var on = step === 0 || step === 1 && (i === 1 || i === 2);
         tensor(svg, sx + sw / 2 - 13, edgeY - 8, on ? "rv-tensor is-on" : "rv-tensor", 11 + i);
         text(svg, sx + sw / 2, edgeY + 28, RP_EDGE[i], "rv-elabel", "middle");
-        if (step === 0) arrow(svg, "M" + (center + 2) + " " + edgeY + "H" + (sx - 4), "rv-a-ver-dash", mk, "ver");
+        if (step === 0) arrow(svg, "M" + (center + 2) + " " + edgeY + "H" + (sx - 3), "rv-a-acc-thin", mk, "acc");
       }
     });
-    arrow(svg, "M" + center + " 370V398", "rv-a-ink", mk, "ink");
-    text(svg, center, 418, step === 3 ? "y′ ≠ y" : "y", step === 3 ? "rv-dlabel-gen" : "rv-dlabel", "middle");
+    arrow(svg, "M" + center + " 370V397", "rv-a-ink", mk, "ink");
+    text(svg, center, 418, step === 3 ? "y′ ≠ y" : "y", step === 3 ? "rv-dlabel-strong" : "rv-dlabel", "middle");
     if (step === 1) {
       var channel = sx - 14, compareX = sx + sw / 2;
-      arrow(svg, "M" + (sx - 2) + " 170H" + channel + "V204H" + (bx + bw + 4), "rv-a-ver", mk, "ver");
-      arrow(svg, "M" + (bx + bw + 2) + " 220H" + channel + "V478H" + (compareX - 16), "rv-a-ver", mk, "ver");
-      arrow(svg, "M" + compareX + " 414V462", "rv-a-ver", mk, "ver");
+      arrow(svg, "M" + (sx - 2) + " 170H" + channel + "V204H" + (bx + bw + 3), "rv-a-acc", mk, "acc");
+      arrow(svg, "M" + (bx + bw + 2) + " 220H" + channel + "V478H" + (compareX - 15), "rv-a-acc", mk, "acc");
+      arrow(svg, "M" + compareX + " 414V463", "rv-a-acc", mk, "acc");
       el("circle", { cx: compareX, cy: 478, r: 12, "class": "rv-cmp" }, svg);
       text(svg, compareX, 483, "=", "rv-cmp-text", "middle");
-      text(svg, 12, 473, "Compare", "rv-dlabel-ver");
-      text(svg, 12, 490, "outputs", "rv-dlabel-ver");
+      text(svg, 34, 473, "Compare", "rv-dlabel-acc");
+      text(svg, 34, 490, "outputs", "rv-dlabel-acc");
+      disc(svg, channel - 24, 190, 1);
+      disc(svg, bx + 12, ry(2) - 11, 2);
+      disc(svg, 20, 477, 3);
       badge(svg, compareX, 515, "pass", "is-pass");
     }
     if (step === 3) {
       var edge = bx + bw;
       el("path", { d: "M" + edge + " 216H" + (edge + 12) + "V280H" + edge, "class": "rv-couple" }, svg);
-      text(svg, 12, 453, "Shared state can break", "rv-elabel-gen");
-      text(svg, 12, 470, "the full decode.", "rv-elabel-gen");
+      text(svg, 12, 453, "Shared state can break", "rv-elabel");
+      text(svg, 12, 470, "the full decode.", "rv-elabel");
     }
-    root.querySelector(".rv-step-caption").textContent = RP_STEPS[step];
-    root.querySelectorAll(".rv-steps button").forEach(function (b, i) {
-      b.classList.toggle("is-active", i === step);
-      b.setAttribute("aria-pressed", i === step ? "true" : "false");
-    });
+    markStep(root, step);
   }
 
   function drawReplay(root, step) {
     var host = root.querySelector(".rv-diagram-host");
     if (step === 2) { drawReplayDrift(root); return; }
     if (host.clientWidth < 600) { drawReplayStacked(root, step); return; }
-    var W = 720, H = 360;
+    var W = 720, H = 350;
     var svg = figSvg(host, W, H, "Boundary graph replay: record boundary tensors once, replay only the edited region, and the blind spot replay leaves.");
     var mk = markers(svg, "rp");
-    var bw = 92, bh = 46, gap = 36, x0 = 44, ry = step === 3 ? 118 : 70;
+    var bw = 92, bh = 46, gap = 36, x0 = 44, ry = step === 3 ? 112 : 64;
     var bx = function (i) { return x0 + i * (bw + gap); };
     var edited = step >= 1 ? 2 : -1;
 
     // optional e2e lane (step 4)
     if (step === 3) {
-      el("rect", { x: 8, y: 26, width: W - 16, height: 154, rx: 10, "class": "rv-lane" }, svg);
-      text(svg, 20, 46, "periodic end-to-end check: the fused kernel runs all regions together", "rv-lane-label");
+      el("rect", { x: 8, y: 22, width: W - 16, height: 196, "class": "rv-lane" }, svg);
+      text(svg, 20, 42, "periodic end-to-end check: the fused kernel runs all regions together", "rv-lane-label");
     }
 
     // layer input and output
-    arrow(svg, "M" + (x0 - 30) + " " + (ry + bh / 2) + "H" + (x0 - 4), "rv-a-ink", mk, "ink");
+    arrow(svg, "M" + (x0 - 30) + " " + (ry + bh / 2) + "H" + (x0 - 3), "rv-a-ink", mk, "ink");
     text(svg, x0 - 34, ry + bh / 2 - 8, "x", "rv-dlabel", "start");
     var outX = bx(RP.length - 1) + bw;
-    arrow(svg, "M" + (outX + 4) + " " + (ry + bh / 2) + "H" + (outX + 30), "rv-a-ink", mk, "ink");
-    text(svg, outX + 34, ry + bh / 2 + 4, step === 3 ? "y′" : "y", step === 3 ? "rv-dlabel-bad" : "rv-dlabel", "start");
+    arrow(svg, "M" + (outX + 3) + " " + (ry + bh / 2) + "H" + (outX + 30), "rv-a-ink", mk, "ink");
+    text(svg, outX + 34, ry + bh / 2 + 4, step === 3 ? "y′" : "y", step === 3 ? "rv-dlabel-strong" : "rv-dlabel", "start");
 
     // edges between regions
     RP_EDGE.forEach(function (name, i) {
       var xa = bx(i) + bw, xb = bx(i + 1);
       var dim = step === 1 && i !== 1 && i !== 2;
-      arrow(svg, "M" + (xa + 4) + " " + (ry + bh / 2) + "H" + (xb - 4), dim ? "rv-a-faint" : "rv-a-ink", mk, dim ? "faint" : "ink");
+      arrow(svg, "M" + (xa + 3) + " " + (ry + bh / 2) + "H" + (xb - 3), dim ? "rv-a-faint" : "rv-a-ink", mk, dim ? "faint" : "ink");
       text(svg, (xa + xb) / 2, ry + bh / 2 - 8, name, dim ? "rv-dlabel-faint" : "rv-dlabel", "middle");
     });
 
@@ -349,13 +367,13 @@
       else if (step === 1) cls += " is-dim";
       else if (step === 3 && i === 3) cls += " is-broken";
       var g = el("g", { "class": cls }, svg);
-      el("rect", { x: bx(i), y: ry, width: bw, height: bh, rx: 8 }, g);
+      el("rect", { x: bx(i), y: ry, width: bw, height: bh }, g);
       text(g, bx(i) + bw / 2, ry + bh / 2 + 4, i === edited ? name + "′" : name, "rv-region-label", "middle");
     });
 
-    // boundary store
-    var sy = 256, sh = 84;
-    el("rect", { x: 16, y: sy, width: W - 32, height: sh, rx: 10, "class": "rv-store" }, svg);
+    // boundary store: what is recorded, drawn as a quiet given
+    var sy = 248, sh = 84;
+    el("rect", { x: 16, y: sy, width: W - 32, height: sh, "class": "rv-store" }, svg);
     text(svg, 28, sy + sh - 12, "boundary store · key = (parent hash, edge)", "rv-store-label");
     RP_EDGE.forEach(function (name, i) {
       var cx = (bx(i) + bw + bx(i + 1)) / 2;
@@ -364,42 +382,40 @@
       tensor(svg, cx - 13, sy + 10, on ? "rv-tensor is-on" : "rv-tensor", 11 + i);
       text(svg, cx, sy + 44, name, on ? "rv-dlabel" : "rv-dlabel-faint", "middle");
       if (step === 0) {
-        arrow(svg, "M" + cx + " " + (ry + bh / 2 + 6) + "V" + (sy - 6), "rv-a-ver-dash", mk, "ver");
+        arrow(svg, "M" + cx + " " + (ry + bh / 2 + 6) + "V" + (sy - 4), "rv-a-acc-thin", mk, "acc");
       }
     });
     if (step === 0) {
       var mx = (bx(1) + bw + bx(2)) / 2;
-      text(svg, mx + 8, (ry + bh + sy) / 2 + 4, "record", "rv-dlabel-ver", "start");
+      text(svg, mx + 8, (ry + bh + sy) / 2 + 4, "record", "rv-dlabel-acc", "start");
     }
 
     if (step === 1) {
-      // replay qkv into Attention′, compare its output with the recorded attn
+      // (1) read the recorded qkv, (2) run Attention′ alone, (3) compare with the recorded attn
       var inX = (bx(1) + bw + bx(2)) / 2, outE = (bx(2) + bw + bx(3)) / 2, ex = bx(2) + bw / 2;
-      arrow(svg, "M" + inX + " " + (sy - 4) + "V" + (ry + bh + 34) + "Q" + inX + " " + (ry + bh + 14) + " " + (ex - 18) + " " + (ry + bh + 4), "rv-a-ver", mk, "ver");
-      text(svg, inX - 8, sy - 30, "replay input", "rv-dlabel-ver", "end");
+      arrow(svg, "M" + inX + " " + (sy - 4) + "V" + (ry + bh + 34) + "Q" + inX + " " + (ry + bh + 14) + " " + (ex - 18) + " " + (ry + bh + 3), "rv-a-acc", mk, "acc");
+      text(svg, inX - 30, sy - 30, "replay input", "rv-dlabel-acc", "end");
       var cy = (ry + bh + sy) / 2 + 14;
-      arrow(svg, "M" + (ex + 18) + " " + (ry + bh + 4) + "Q" + outE + " " + (ry + bh + 14) + " " + (outE) + " " + (cy - 16), "rv-a-ver", mk, "ver");
+      arrow(svg, "M" + (ex + 18) + " " + (ry + bh + 3) + "Q" + outE + " " + (ry + bh + 14) + " " + (outE) + " " + (cy - 15), "rv-a-acc", mk, "acc");
       el("circle", { cx: outE, cy: cy, r: 14, "class": "rv-cmp" }, svg);
       text(svg, outE, cy + 5, "=", "rv-cmp-text", "middle");
-      arrow(svg, "M" + outE + " " + (sy - 4) + "V" + (cy + 18), "rv-a-ver", mk, "ver");
-      badge(svg, outE + 92, cy, "match: pass", "is-pass");
-      text(svg, W - 28, ry - 18, "runs 1 region, not a decode", "rv-dlabel-faint", "end");
+      arrow(svg, "M" + outE + " " + (sy - 4) + "V" + (cy + 17), "rv-a-acc", mk, "acc");
+      disc(svg, inX - 16, sy - 34, 1);
+      disc(svg, bx(2) + 12, ry - 14, 2);
+      disc(svg, outE - 26, cy - 14, 3);
+      badge(svg, outE + 90, cy, "match: pass", "is-pass");
+      text(svg, W - 28, ry - 16, "runs 1 region, not a decode", "rv-dlabel-faint", "end");
     }
 
     if (step === 3) {
       // coupling between Attention′ and O-proj inside the fused kernel
       var a = bx(2) + bw / 2, b = bx(3) + bw / 2;
       el("path", { d: "M" + a + " " + (ry + bh) + "C" + a + " " + (ry + bh + 40) + " " + b + " " + (ry + bh + 40) + " " + b + " " + (ry + bh), "class": "rv-couple" }, svg);
-      text(svg, (a + b) / 2, ry + bh + 46, "shared smem / barrier", "rv-dlabel-gen", "middle");
-      badge(svg, a, ry - 22, "replay: pass", "is-pass");
-      badge(svg, outX - 10, ry - 22, "e2e: y′ ≠ y", "is-fail");
+      text(svg, (a + b) / 2, ry + bh + 46, "shared smem / barrier", "rv-dlabel-strong", "middle");
+      badge(svg, a, ry - 20, "replay: pass", "is-pass");
+      badge(svg, outX - 10, ry - 20, "e2e: y′ ≠ y", "is-fail");
     }
-
-    root.querySelector(".rv-step-caption").textContent = RP_STEPS[step];
-    root.querySelectorAll(".rv-steps button").forEach(function (b, i) {
-      b.classList.toggle("is-active", i === step);
-      b.setAttribute("aria-pressed", i === step ? "true" : "false");
-    });
+    markStep(root, step);
   }
 
   function initReplay(root) {
@@ -443,7 +459,6 @@
   };
 
   function drawInherit(root, key) {
-    root.classList.add("rv-refined");
     var e = INH[key];
     var panels = splitPanels(root.querySelector(".rv-diagram-host"), "What the child reuses", "Where training starts");
     var grid = htmlNode(panels[0].canvas, "div", "rv-inheritance");
@@ -451,7 +466,7 @@
     htmlNode(headings, "span", "", "Parent checkpoint");
     htmlNode(headings, "span", "");
     htmlNode(headings, "span", "", "Child initialization");
-    var state = { copy: "Inherited", frozen: "Frozen", reinit: "Reinitialized", "new": "New weights", blocked: "Start fresh" };
+    var state = { copy: "Inherited", frozen: "Frozen, cached", reinit: "Reinitialized", "new": "New weights", blocked: "Start fresh" };
     MODS.forEach(function (name, i) {
       var kind = e.mods[i];
       var row = htmlNode(grid, "div", "rv-inheritance-row");
@@ -473,37 +488,37 @@
     htmlNode(note, "strong", "", notes[0]);
     htmlNode(note, "span", "", notes[1]);
 
-    var W = Math.max(240, panels[1].canvas.clientWidth), H = 270;
+    legend(panels[1], e.blocked ? [["line-ref", "From scratch"]] : [["line-ref", "From scratch"], ["line-acc", "Inherited"]]);
+    var W = Math.max(240, panels[1].canvas.clientWidth), H = 250;
     var plot = figSvg(panels[1].canvas, W, H, "Schematic validation loss: a full run from scratch versus a short evaluation from inherited weights.");
-    var left = 36, right = W - 12, top = 34, bottom = 222;
+    var left = 36, right = W - 12, top = 26, bottom = 206;
     var x = linScale(0, 100, left, right), y = linScale(0.3, 1.55, bottom, top);
     var scratch = function (s) { return 0.38 + 1.1 / Math.pow(1 + s / 8, 0.9); };
     [0.5, 1.0, 1.5].forEach(function (v) {
-      el("line", { x1: left, x2: right, y1: y(v), y2: y(v), "class": "rv-chart-grid" }, plot);
-      text(plot, left - 10, y(v) + 4, v.toFixed(1), "rv-axis", "end");
+      el("line", { x1: left, x2: right, y1: y(v), y2: y(v), "class": "rv-grid" }, plot);
+      text(plot, left - 8, y(v) + 4, v.toFixed(1), "rv-tick", "end");
     });
-    text(plot, left, 15, "Validation loss", "rv-axis");
+    text(plot, left - 30, 12, "validation loss", "rv-axis");
     var start = key === "widen" ? 0.82 : key === "head" ? 0.7 : 0.62;
     var budget = key === "head" ? 10 : 22;
     if (!e.blocked) {
-      el("rect", { x: left, y: top, width: x(budget) - left, height: bottom - top, rx: 0, "class": "rv-budget-area" }, plot);
+      el("rect", { x: left, y: top, width: x(budget) - left, height: bottom - top, "class": "rv-budget-area" }, plot);
       el("line", { x1: x(budget), x2: x(budget), y1: top, y2: bottom, "class": "rv-budget-edge" }, plot);
     }
-    el("path", { d: curvePath(scratch, 0, 100, x, y), "class": "rv-curve-baseline" }, plot);
+    el("path", { d: curvePath(scratch, 0, 100, x, y), "class": "rv-curve-ref" }, plot);
     if (!e.blocked) {
       var inherited = function (s) { return start - 0.12 * (1 - Math.exp(-s / 8)); };
-      el("path", { d: curvePath(inherited, 0, budget, x, y), "class": "rv-curve-ver" }, plot);
+      el("path", { d: curvePath(inherited, 0, budget, x, y), "class": "rv-curve-acc" }, plot);
       [0, budget].forEach(function (s) {
-        el("circle", { cx: x(s), cy: y(inherited(s)), r: 3.5, "class": "rv-pt-ver" }, plot);
+        el("circle", { cx: x(s), cy: y(inherited(s)), r: 3.5, "class": "rv-pt-acc" }, plot);
       });
     }
-    el("line", { x1: left, x2: right, y1: bottom, y2: bottom, "class": "rv-chart-axis" }, plot);
-    text(plot, left, bottom + 20, "0", "rv-axis", "middle");
-    text(plot, right, bottom + 20, "Full run", "rv-axis", "end");
-    text(plot, (left + right) / 2, H - 4, "Additional training →", "rv-axis", "middle");
-    legend(panels[1].panel, e.blocked ? [["baseline", "From scratch"]] : [["baseline", "From scratch"], ["ver", "Inherited"]]);
+    el("line", { x1: left, x2: right, y1: bottom, y2: bottom, "class": "rv-axisline" }, plot);
+    text(plot, left, bottom + 18, "0", "rv-tick", "middle");
+    text(plot, right, bottom + 18, "full run", "rv-axis", "end");
+    text(plot, (left + right) / 2, H - 4, "additional training →", "rv-axis", "middle");
     htmlNode(panels[1].panel, "p", "rv-chart-note", e.blocked ? "A new split requires a full evaluation." : "Shaded window: a short continuation from the checkpoint.");
-    root.querySelector(".rv-step-caption").textContent = e.caption + " Curves are schematic.";
+    root.querySelector(".rv-step-caption").textContent = e.caption;
   }
 
   function initInherit(root) {
@@ -533,32 +548,31 @@
   function lossAt(s) { return 0.35 + 1.1 / Math.pow(1 + s / 12, 0.8); }
 
   function drawControl(root, st) {
-    root.classList.add("rv-refined");
     var panels = splitPanels(root.querySelector(".rv-diagram-host"), "Match the training budget", "Isolate the edit's contribution");
-    var W = Math.max(240, panels[0].canvas.clientWidth), H = 270;
+    legend(panels[0], [["line-ref", "Parent"], ["line-dash", "Null-edit sibling"], ["line-acc", "Child"]]);
+    var W = Math.max(240, panels[0].canvas.clientWidth), H = 250;
     var svg = figSvg(panels[0].canvas, W, H, "The parent stops at t. The child and null-edit sibling continue to the same step t + k.");
-    var left = 36, right = W - 12, top = 34, bottom = 222;
+    var left = 36, right = W - 12, top = 26, bottom = 206;
     var t = 30, k = st.k, tk = t + k;
     var x = linScale(12, tk, left, right), y = linScale(0.4, 1.04, bottom, top);
     var effect = { real: 0.05, noop: 0, harm: -0.035 }[st.edit];
     var child = function (s) { return lossAt(s) - effect * (1 - Math.exp(-(s - t) / 8)); };
     [0.4, 0.6, 0.8, 1.0].forEach(function (v) {
-      el("line", { x1: left, x2: right, y1: y(v), y2: y(v), "class": "rv-chart-grid" }, svg);
-      text(svg, left - 10, y(v) + 4, v.toFixed(1), "rv-axis", "end");
+      el("line", { x1: left, x2: right, y1: y(v), y2: y(v), "class": "rv-grid" }, svg);
+      text(svg, left - 8, y(v) + 4, v.toFixed(1), "rv-tick", "end");
     });
-    text(svg, left, 15, "Validation loss", "rv-axis");
+    text(svg, left - 30, 12, "validation loss", "rv-axis");
     el("line", { x1: x(t), x2: x(t), y1: top, y2: bottom, "class": "rv-budget-edge" }, svg);
-    el("path", { d: curvePath(lossAt, 12, t, x, y), "class": "rv-curve-baseline" }, svg);
-    el("path", { d: curvePath(child, t, tk, x, y), "class": "rv-curve-ver" }, svg);
+    el("path", { d: curvePath(lossAt, 12, t, x, y), "class": "rv-curve-ref" }, svg);
     el("path", { d: curvePath(lossAt, t, tk, x, y), "class": "rv-curve-control" }, svg);
-    el("circle", { cx: x(t), cy: y(lossAt(t)), r: 3.5, "class": "rv-pt-baseline" }, svg);
-    el("circle", { cx: x(tk), cy: y(lossAt(tk)), r: st.edit === "noop" ? 5 : 3.5, "class": "rv-pt-control" }, svg);
-    el("circle", { cx: x(tk), cy: y(child(tk)), r: st.edit === "noop" ? 2 : 3.5, "class": "rv-pt-ver" }, svg);
-    el("line", { x1: left, x2: right, y1: bottom, y2: bottom, "class": "rv-chart-axis" }, svg);
-    text(svg, x(t), bottom + 20, "t", "rv-axis", "middle");
-    text(svg, right, bottom + 20, "t + k", "rv-axis", "end");
-    text(svg, (left + right) / 2, H - 4, "Training steps →", "rv-axis", "middle");
-    legend(panels[0].panel, [["baseline", "Parent"], ["control", "Null-edit sibling"], ["ver", "Child"]]);
+    el("path", { d: curvePath(child, t, tk, x, y), "class": "rv-curve-acc" }, svg);
+    el("circle", { cx: x(t), cy: y(lossAt(t)), r: 3.5, "class": "rv-pt-ref" }, svg);
+    el("circle", { cx: x(tk), cy: y(lossAt(tk)), r: st.edit === "noop" ? 5.5 : 3.5, "class": "rv-pt-control" }, svg);
+    el("circle", { cx: x(tk), cy: y(child(tk)), r: st.edit === "noop" ? 2.25 : 3.5, "class": "rv-pt-acc" }, svg);
+    el("line", { x1: left, x2: right, y1: bottom, y2: bottom, "class": "rv-axisline" }, svg);
+    text(svg, x(t), bottom + 18, "t", "rv-tick", "middle");
+    text(svg, right, bottom + 18, "t + k", "rv-tick", "end");
+    text(svg, (left + right) / 2, H - 4, "training steps →", "rv-axis", "middle");
     htmlNode(panels[0].panel, "p", "rv-chart-note", st.edit === "noop" ? "No edit: the child and sibling follow the same curve." : "Same checkpoint, optimizer state, and number of steps.");
 
     var gain = lossAt(t) - lossAt(tk), eff = lossAt(tk) - child(tk);
@@ -571,15 +585,16 @@
       htmlNode(heading, "span", "rv-score-value is-" + tone, signed(value));
       htmlNode(row, "p", "rv-score-description", description);
       var canvas = htmlNode(row, "div", "rv-score-canvas");
-      var w = Math.max(240, canvas.clientWidth), chart = figSvg(canvas, w, 50, title + ": " + signed(value) + ". Both reward rows use the same zero and scale.");
+      var w = Math.max(240, canvas.clientWidth), chart = figSvg(canvas, w, 46, title + ": " + signed(value) + ". Both reward rows use the same zero and scale.");
       var scale = linScale(-0.06, 0.32, 8, w - 8), zero = scale(0), end = scale(value);
-      el("line", { x1: 8, x2: w - 8, y1: 20, y2: 20, "class": "rv-reward-track" }, chart);
-      el("line", { x1: zero, x2: zero, y1: 10, y2: 30, "class": "rv-reward-zero" }, chart);
+      el("line", { x1: 8, x2: w - 8, y1: 18, y2: 18, "class": "rv-reward-track" }, chart);
       if (Math.abs(value) > 0.0005) {
-        el("line", { x1: zero, x2: end, y1: 20, y2: 20, "class": "rv-reward-line is-" + tone }, chart);
+        el("rect", { x: Math.min(zero, end), y: 12, width: Math.abs(end - zero), height: 12, "class": "rv-reward-bar is-" + tone }, chart);
+      } else {
+        el("circle", { cx: zero, cy: 18, r: 3.5, "class": "rv-reward-dot is-" + tone }, chart);
       }
-      el("circle", { cx: end, cy: 20, r: 3.5, "class": "rv-reward-dot is-" + tone }, chart);
-      text(chart, zero, 46, "0", "rv-axis", "middle");
+      el("line", { x1: zero, x2: zero, y1: 6, y2: 30, "class": "rv-reward-zero" }, chart);
+      text(chart, zero, 43, "0", "rv-tick", "middle");
     }
     reward("Naive reward", gain + eff, "naive", "vs. parent at t · extra training + edit");
     reward("Paired reward", eff, "paired", "vs. sibling at t + k · edit only");
@@ -633,9 +648,11 @@
   function drawNoise(root, st) {
     var panels = splitPanels(root.querySelector(".rv-diagram-host"), "One run: measured improvement", "Runs for a reliable verdict");
     var d = st.d, sd = Math.sqrt(2 * (1 - (st.paired ? RHO_PAIRED : 0)));
-    var W = Math.max(260, panels[0].canvas.clientWidth), H = 258;
-    var svg = figSvg(panels[0].canvas, W, H, "Distribution of measured improvement; the shaded area has the wrong sign.");
-    var left = 24, right = W - 20, top = 34, bottom = 218, span = 4.2;
+    var pw = Phi(-d / sd);
+    legend(panels[0], [[st.paired ? "line-acc" : "line-ink", st.paired ? "Paired run" : "Unpaired run"], ["wrong", "Wrong sign: " + Math.round(pw * 100) + "%"]]);
+    var W = Math.max(260, panels[0].canvas.clientWidth), H = 236;
+    var svg = figSvg(panels[0].canvas, W, H, "Distribution of measured improvement; the hatched area has the wrong sign.");
+    var left = 24, right = W - 20, top = 26, bottom = 204, span = 4.2;
     var x = linScale(-span, span, left, right);
     var peak = 1 / (sd * Math.sqrt(2 * Math.PI));
     var y = linScale(0, Math.max(peak, 0.45) * 1.08, bottom, top);
@@ -646,25 +663,25 @@
       if (v <= 0) wrong += "L" + x(v).toFixed(1) + " " + y(pdf(v)).toFixed(1);
     }
     wrong += "L" + x(0) + " " + bottom + "Z";
-    el("path", { d: wrong, "class": "rv-area-gen" }, svg);
-    el("path", { d: all, "class": st.paired ? "rv-curve-ver" : "rv-curve-ink" }, svg);
+    el("path", { d: wrong, fill: hatch(svg, "rv-hatch-noise"), stroke: "none" }, svg);
+    el("path", { d: all, "class": st.paired ? "rv-curve-acc" : "rv-curve-ink" }, svg);
     el("line", { x1: left, x2: right, y1: bottom, y2: bottom, "class": "rv-axisline" }, svg);
     el("line", { x1: x(0), x2: x(0), y1: top, y2: bottom, "class": "rv-guide" }, svg);
-    text(svg, x(0), bottom + 18, "0", "rv-axis", "middle");
+    text(svg, x(0), bottom + 18, "0", "rv-tick", "middle");
     el("line", { x1: x(d), x2: x(d), y1: y(pdf(d)), y2: bottom, "class": "rv-guide" }, svg);
-    text(svg, x(d), y(pdf(d)) - 12, "δ: true gain", "rv-elabel-ver", "middle");
-    var pw = Phi(-d / sd);
-    legend(panels[0].panel, [["gen", "Wrong sign: " + Math.round(pw * 100) + "%"]]);
+    text(svg, x(d), y(pdf(d)) - 10, "δ: true gain", "rv-elabel rv-halo", "middle");
 
+    legend(panels[1], [["line-ink", "Unpaired"], ["line-acc", "Paired"]]);
     var rw = Math.max(260, panels[1].canvas.clientWidth), plot = figSvg(panels[1].canvas, rw, H, "Required runs as effect size shrinks; paired and unpaired comparisons.");
-    var rx0 = 40, rx1 = rw - 16, ry0 = 34, ry1 = 206;
+    var rx0 = 42, rx1 = rw - 16, ry0 = 22, ry1 = 184;
     var rx = function (dd) { return rx0 + (Math.log10(dd) - Math.log10(0.05)) / (Math.log10(2) - Math.log10(0.05)) * (rx1 - rx0); };
     var ry = function (n) { return ry1 - (Math.log10(n) / 4) * (ry1 - ry0); };
     [1, 10, 100, 1000, 10000].forEach(function (n) {
-      el("line", { x1: rx0, x2: rx1, y1: ry(n), y2: ry(n), "class": "rv-guide" }, plot);
-      text(plot, rx0 - 6, ry(n) + 4, fmtRuns(n), "rv-axis", "end");
+      el("line", { x1: rx0, x2: rx1, y1: ry(n), y2: ry(n), "class": "rv-grid" }, plot);
+      text(plot, rx0 - 8, ry(n) + 4, fmtRuns(n), "rv-tick", "end");
     });
-    [0.05, 0.1, 0.2, 0.5, 1, 2].forEach(function (dd) { text(plot, rx(dd), ry1 + 18, String(dd), "rv-axis", "middle"); });
+    el("line", { x1: rx0, x2: rx1, y1: ry1, y2: ry1, "class": "rv-axisline" }, plot);
+    [0.05, 0.1, 0.2, 0.5, 1, 2].forEach(function (dd) { text(plot, rx(dd), ry1 + 18, String(dd), "rv-tick", "middle"); });
     text(plot, rx1, ry1 + 40, "effect size δ / σ →", "rv-axis", "end");
     function curve(paired) {
       var path = "";
@@ -676,10 +693,9 @@
       return path;
     }
     el("path", { d: curve(false), "class": st.paired ? "rv-curve-ghost" : "rv-curve-ink" }, plot);
-    el("path", { d: curve(true), "class": st.paired ? "rv-curve-ver" : "rv-curve-ghost" }, plot);
+    el("path", { d: curve(true), "class": st.paired ? "rv-curve-acc" : "rv-curve-ghost" }, plot);
     var n = runsNeeded(d, st.paired);
-    el("circle", { cx: rx(d), cy: ry(Math.min(n, 10000)), r: 5, "class": st.paired ? "rv-pt-ver" : "rv-pt-ink" }, plot);
-    legend(panels[1].panel, [["parent", "Unpaired"], ["ver", "Paired"]]);
+    el("circle", { cx: rx(d), cy: ry(Math.min(n, 10000)), r: 4.5, "class": st.paired ? "rv-pt-acc" : "rv-pt-ink" }, plot);
     root.querySelector(".n-d-out").textContent = d.toFixed(2);
     root.querySelector(".rv-step-caption").textContent =
       "At δ/σ = " + d.toFixed(2) + ", a single " + (st.paired ? "paired " : "") + "run reports the wrong sign " + Math.round(pw * 100) +
