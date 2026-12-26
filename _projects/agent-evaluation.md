@@ -2,12 +2,15 @@
 layout: page
 title: Agent Evaluation
 description: Benchmarks for what agents actually have to do — evolve software and remember things.
-category: agent infrastructure
+category: Agent infrastructure
 importance: 3
 badge: "ICML '26"
 tags: [benchmarks, memory, evaluation]
 paper: https://arxiv.org/abs/2603.13428
 website: https://ama-bench.github.io
+image: /assets/img/projects/agent-evaluation.webp
+image_alt: "Commit-, release- and milestone-level task granularity in SWE-Milestone"
+image_caption: "Figure 1 of the [SWE-Milestone paper](https://arxiv.org/abs/2603.13428) (ICML 2026)."
 ---
 
 Two benchmarks built around the same complaint: the standard evaluations

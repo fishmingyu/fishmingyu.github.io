@@ -1,6 +1,6 @@
 ---
 layout: about
-title: about
+title: About
 permalink: /
 
 # Hero
@@ -90,33 +90,14 @@ and sparse attention for long-context inference, both
 I also maintain [SysEvol](https://github.com/sysevol-ai), an open-source effort
 around AI-driven system evolution.
 
-## current work
+## Current work
 
 <div class="work-grid">
-  <a class="work-card" href="{{ '/projects/cake/' | relative_url }}">
-    <div class="work-card__head">
-      <span class="work-card__name">CAKE</span>
-      <span class="work-card__stars">arXiv '26</span>
-    </div>
-    <p class="work-card__desc">A compiler-agent co-design where agents evolve frontier GPU kernels through a typed, hardware-explicit schedule IR.</p>
-    <div class="work-card__tags">
-      <span class="tag">arXiv 2608.12629</span>
-      <span class="tag">compiler-agent</span>
-      <span class="tag">gpu kernels</span>
-    </div>
-  </a>
-  <a class="work-card" href="https://codenib.ai">
-    <div class="work-card__head">
-      <span class="work-card__name">CodeNib</span>
-      <span class="work-card__stars">★ 82</span>
-    </div>
-    <p class="work-card__desc">A multi-view data system that serves repository context to coding agents — lexical, dense, and structural views that update incrementally instead of rebuilding.</p>
-    <div class="work-card__tags">
-      <span class="tag">arXiv 2607.25431</span>
-      <span class="tag">python</span>
-      <span class="tag">apache-2.0</span>
-    </div>
-  </a>
+{%- assign featured = "cake,codenib,agent-infra-cookbook" | split: "," -%}
+{%- for slug in featured -%}
+{%- assign project = site.projects | where: "slug", slug | first -%}
+{%- if project %}{% include work_card.html project=project %}{% endif -%}
+{%- endfor -%}
 </div>
 
 Everything else — agent evaluation, RTL agents, the sparse computation work —

@@ -2,11 +2,14 @@
 layout: page
 title: Agents for RTL
 description: Putting agents to work on hardware — generating Verilog, then proving it wrong.
-category: agents for hardware
+category: Agents for hardware
 importance: 1
 badge: "ICML '26"
 tags: [rtl, verification, multi-agent, rl]
 paper: https://arxiv.org/abs/2602.16953
+image: /assets/img/projects/rtl-agents.webp
+image_alt: "The execution-aware verification loop in hardware design"
+image_caption: "Figure 1 of the [LLM4Cov paper](https://arxiv.org/abs/2602.16953) (ICML 2026)."
 ---
 
 Hardware design is an unusually honest setting for agents: a simulator will

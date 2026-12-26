@@ -2,11 +2,14 @@
 layout: page
 title: CAKE
 description: Compiler-agent co-design for evolving frontier GPU kernels.
-category: ml systems
+category: ML systems
 importance: 1
 badge: "arXiv '26"
 tags: [agents, compilers, gpu, kernels]
 paper: https://arxiv.org/abs/2608.12629
+image: /assets/img/projects/cake.webp
+image_alt: "Overview of CAKE: kernel evolution and compiler evolution"
+image_caption: "Figure 1 of the [CAKE paper](https://arxiv.org/abs/2608.12629)."
 ---
 
 GPU kernel agents typically see the compiler as a black box: they submit code
