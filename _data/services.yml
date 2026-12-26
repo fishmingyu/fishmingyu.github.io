@@ -1,6 +1,10 @@
 # Reviewing and program-committee service, newest first.
 
 services:
+  - title: "ICLR'27 Reviewer"
+    description: "The Fifteenth International Conference on Learning Representations"
+    date: "Oct. 2026"
+
   - title: "ASPLOS'26 Summer Artifact Evaluation Committee"
     description: "ACM International Conference on Architectural Support for Programming Languages and Operating Systems"
     date: "Jan. 2026"
