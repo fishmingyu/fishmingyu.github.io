@@ -21,10 +21,10 @@ to learning from execution.
 
 A multi-agent engine for automated RTL code generation, splitting the task
 across specialised agents rather than asking one model to emit a whole module
-in a single shot.
+in a single shot. It reaches 95.7% on VerilogEval-Human 2.
 
-Published at DAC 2025 · [paper](https://arxiv.org/abs/2412.07822) ·
-[code](https://github.com/stable-lab/MAGE)
+Published at DAC 2025 · [project page]({{ '/projects/mage/' | relative_url }}) ·
+[paper](https://arxiv.org/abs/2412.07822) · [code](https://github.com/stable-lab/MAGE)
 
 ### PRO-V-R1 — trainable verification agents
 
