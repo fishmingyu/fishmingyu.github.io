@@ -1,0 +1,21 @@
+{%- comment -%}
+  A figure-led project card. Pass `project`, a document from site.projects.
+  Front matter it reads: title, description, image (teaser), image_alt,
+  badge (venue or kind), github, stars (count at build time; gh-stars.js
+  refreshes it in the browser).
+{%- endcomment -%}
+{%- assign p = include.project -%}
+{%- assign repo = p.github | remove: "https://github.com/" | remove: "http://github.com/" -%}
+<a class="work-card" href="{{ p.url | relative_url }}">
+  <div class="work-card__media{% unless p.image %} work-card__media--empty{% endunless %}">
+    {%- if p.image %}<img src="{{ p.image | relative_url }}" alt="{{ p.image_alt | default: p.title | escape }}" loading="lazy" decoding="async">{% endif -%}
+  </div>
+  <div class="work-card__body">
+    <div class="work-card__meta">
+      {%- if p.badge %}<span class="work-card__venue">{{ p.badge }}</span>{% endif -%}
+      {%- if p.github and p.stars %}<span class="work-card__stars" data-gh-repo="{{ repo }}" title="GitHub stars">★ <span class="gh-stars-count">{{ p.stars }}</span></span>{% endif -%}
+    </div>
+    <h3 class="work-card__name">{{ p.title }}</h3>
+    <p class="work-card__desc">{{ p.description }}</p>
+  </div>
+</a>

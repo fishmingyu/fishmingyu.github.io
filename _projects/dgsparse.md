@@ -2,12 +2,16 @@
 layout: page
 title: dgSPARSE
 description: Open-source sparse kernels and GNN operators for the GPU.
-category: ml systems
+category: ML systems
 importance: 6
-badge: "open source"
+badge: "Open source"
 tags: [cuda, spmm, sddmm, library]
-github: https://github.com/dgSPARSE/dgSPARSE-Library
+github: https://github.com/dgSPARSE/dgSPARSE-Lib
 website: https://dgsparse.github.io/
+stars: 125
+image: /assets/img/projects/dgsparse.webp
+image_alt: "Overview of SpMM loops and data layout"
+image_caption: "Figure 2 of the [SpMM paper](https://dl.acm.org/doi/10.1145/3489517.3530508) (DAC 2022)."
 ---
 
 dgSPARSE is a collection of GPU sparse kernels aimed at graph learning

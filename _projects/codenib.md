@@ -2,13 +2,17 @@
 layout: page
 title: CodeNib
 description: A multi-view data system for serving repository context to coding agents.
-category: agent infrastructure
+category: Agent infrastructure
 importance: 1
-badge: "★ 82"
+badge: "arXiv '26"
 tags: [python, indexing, retrieval, mcp]
 github: https://github.com/sysevol-ai/CodeNib
 website: https://codenib.ai
 paper: https://arxiv.org/abs/2607.25431
+stars: 113
+image: /assets/img/projects/codenib.webp
+image_alt: "CodeNib teaser: lexical, dense, history and structural views of one repository"
+image_caption: "Figure 1 of the [CodeNib paper](https://arxiv.org/abs/2607.25431)."
 ---
 
 Coding agents repeatedly search, navigate, and retain context from repositories
