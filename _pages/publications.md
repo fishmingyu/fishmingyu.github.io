@@ -1,7 +1,7 @@
 ---
 layout: page
 permalink: /publications/
-title: publications
+title: Publications
 description: Reverse-chronological. * denotes equal contribution.
 years: [2026, 2025, 2024, 2023, 2022, 2021]
 nav: true

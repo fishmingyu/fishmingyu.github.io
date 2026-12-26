@@ -1,65 +1,45 @@
 /*******************************************************************************
  * Variables used throughout the theme.
  *
- * The palette below is a "systems / terminal" scheme: a near-black canvas, a
- * single teal accent for interactive and structural elements, and amber
- * reserved for timestamps and venue metadata. Light mode is a warm paper tone
- * rather than pure white so the two modes feel like one design.
+ * Editorial palette: white paper, a neutral grey ramp for text and rules, and
+ * one deep teal accent for links and the few marks that need emphasis. Dark
+ * mode is the same design with the ramp inverted; light is the default.
  ******************************************************************************/
 
+// Light (default)
+$l-bg:            #ffffff !default;  // paper
+$l-bg-elev:       #ffffff !default;  // nav
+$l-surface:       #f6f7f8 !default;  // quiet fills: code, thumbnails, figures
+$l-surface-hi:    #eef0f2 !default;  // hover fills
+$l-border:        #e3e5e8 !default;  // hairline rules
+$l-border-hi:     #c9cdd2 !default;
+$l-text:          #1d1f22 !default;  // ink
+$l-text-dim:      #4f555c !default;  // secondary text, >= 7:1 on paper
+$l-text-faint:    #6b7178 !default;  // dates, captions, >= 4.5:1 on paper
+$l-accent:        #0a6f63 !default;  // deep teal
+$l-accent-hi:     #075248 !default;
+$l-accent-soft:   rgba(10, 111, 99, 0.08) !default;
+$l-amber:         #8a5a0b !default;  // kept for legacy uses only
 
-// -----------------------------------------------------------------------------
-// Palette -- dark (default)
-// -----------------------------------------------------------------------------
+// Dark
+$d-bg:            #141518 !default;
+$d-bg-elev:       #141518 !default;
+$d-surface:       #1c1e22 !default;
+$d-surface-hi:    #24272c !default;
+$d-border:        #2c2f35 !default;
+$d-border-hi:     #41454d !default;
+$d-text:          #e6e7e9 !default;
+$d-text-dim:      #b0b4ba !default;
+$d-text-faint:    #8c9198 !default;
+$d-accent:        #5cc7b5 !default;
+$d-accent-hi:     #84dccd !default;
+$d-accent-soft:   rgba(92, 199, 181, 0.12) !default;
+$d-amber:         #d9a94e !default;
 
-$d-bg:            #0b0e14 !default;  // page canvas
-$d-bg-elev:       #10141c !default;  // nav, footer
-$d-surface:       #141922 !default;  // cards, code blocks
-$d-surface-hi:    #1b212c !default;  // hovered cards
-$d-border:        #222a36 !default;
-$d-border-hi:     #33404f !default;
-$d-text:          #d6dde8 !default;
-$d-text-dim:      #8b96a7 !default;
-$d-text-faint:    #5c6675 !default;
-$d-accent:        #4fd6be !default;  // teal -- links, active nav, rules
-$d-accent-hi:     #7ce8d4 !default;
-$d-accent-soft:   rgba(79, 214, 190, 0.12) !default;
-$d-amber:         #e6b450 !default;  // dates, venue tags
+$font-sans: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif !default;
+$font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+            "Liberation Mono", monospace !default;
 
-// -----------------------------------------------------------------------------
-// Palette -- light
-// -----------------------------------------------------------------------------
-
-$l-bg:            #fbfaf7 !default;  // warm paper, not pure white
-$l-bg-elev:       #ffffff !default;
-$l-surface:       #f4f2ec !default;
-$l-surface-hi:    #eeebe2 !default;
-$l-border:        #e0dcd2 !default;
-$l-border-hi:     #c5bfb1 !default;
-$l-text:          #16191d !default;
-$l-text-dim:      #59616d !default;
-$l-text-faint:    #878e99 !default;
-$l-accent:        #0c8d7b !default;
-$l-accent-hi:     #0a6d5f !default;
-$l-accent-soft:   rgba(12, 141, 123, 0.10) !default;
-$l-amber:         #9a6612 !default;
-
-// -----------------------------------------------------------------------------
-// Type
-// -----------------------------------------------------------------------------
-
-$font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo,
-            Consolas, "Liberation Mono", monospace !default;
-$font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-            "Helvetica Neue", Arial, sans-serif !default;
-
-
-// -----------------------------------------------------------------------------
-// Legacy al-folio variables
-//
-// _base.scss, _distill.scss and the Bootstrap overrides still reference these
-// by name. They are kept so the theme keeps compiling; prefer the CSS custom
-// properties defined in _themes.scss for anything new.
 // -----------------------------------------------------------------------------
 
 $red-color:           #FF3636 !default;

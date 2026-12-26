@@ -1,11 +1,9 @@
 // Has to be in the head tag, otherwise a flicker effect will occur.
 
 let toggleTheme = (theme) => {
-  if (theme == "dark") {
-    setTheme("light");
-  } else {
-    setTheme("dark");
-  }
+  const next = (theme == "dark") ? "light" : "dark";
+  localStorage.setItem("theme-choice", next);
+  setTheme(next);
 }
 
 
@@ -69,17 +67,16 @@ let transTheme = () => {
 
 
 let initTheme = (theme) => {
-  if (theme == null || theme == 'null') {
-    // Dark is this site's default. Only start in light mode when the OS asks
-    // for it explicitly -- "no preference" should still land on dark.
-    const userPref = window.matchMedia;
-    theme = (userPref && userPref('(prefers-color-scheme: light)').matches)
-      ? 'light'
-      : 'dark';
+  // Light is this site's default: start in dark only when the visitor has
+  // picked it with the toggle. That choice lives under "theme-choice"; the
+  // older "theme" key was written on every visit while dark was the default,
+  // so it says nothing about what the visitor wants.
+  if (theme == null || theme == 'null' || (theme != 'dark' && theme != 'light')) {
+    theme = 'light';
   }
 
   setTheme(theme);
 }
 
 
-initTheme(localStorage.getItem("theme"));
+initTheme(localStorage.getItem("theme-choice"));

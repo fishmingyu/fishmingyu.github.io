@@ -8,14 +8,29 @@ layout: default
             <h1 class="post-title">{{ page.title }}</h1>
             <p class="post-description">{{ page.description }}</p>
 
+            {%- if page.collection == 'projects' %}
+            {%- assign repo = page.github | remove: "https://github.com/" | remove: "http://github.com/" -%}
+            <p class="project-meta">
+              {%- if page.badge %}<span>{{ page.badge }}</span>{% endif -%}
+              {%- if page.github and page.stars %}<span data-gh-repo="{{ repo }}" title="GitHub stars">★ <span class="gh-stars-count">{{ page.stars }}</span></span>{% endif -%}
+            </p>
+            {%- endif %}
+
             {%- if page.github or page.website or page.paper %}
             <div class="page-links">
-              {%- if page.github %}<a class="page-link-btn" href="{{ page.github }}">code</a>{% endif %}
-              {%- if page.website %}<a class="page-link-btn" href="{{ page.website }}">website</a>{% endif %}
-              {%- if page.paper %}<a class="page-link-btn" href="{{ page.paper }}">paper</a>{% endif %}
+              {%- if page.github %}<a class="page-link-btn" href="{{ page.github }}">Code</a>{% endif %}
+              {%- if page.website %}<a class="page-link-btn" href="{{ page.website }}">Website</a>{% endif %}
+              {%- if page.paper %}<a class="page-link-btn" href="{{ page.paper }}">Paper</a>{% endif %}
             </div>
             {%- endif %}
           </header>
+
+          {%- if page.collection == 'projects' and page.image %}
+          <figure class="project-hero">
+            <img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title | escape }}" decoding="async" data-zoomable>
+            {%- if page.image_caption %}<figcaption>{{ page.image_caption | markdownify | remove: '<p>' | remove: '</p>' | strip }}</figcaption>{% endif %}
+          </figure>
+          {%- endif %}
 
           <article>
             {{ content }}
