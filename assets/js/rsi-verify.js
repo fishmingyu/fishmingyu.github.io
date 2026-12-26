@@ -15,7 +15,22 @@
   function text(parent, x, y, str, cls, anchor) {
     var t = el("text", { x: x, y: y, "class": cls || "rv-dlabel", "text-anchor": anchor || "start" }, parent);
     t.textContent = str;
+    if (/\brv-halo\b/.test(cls || "")) Promise.resolve().then(function () { lift(t); });
     return t;
+  }
+  // A label that sits on lines gets a page-coloured plate behind it, and both
+  // move to the top of the drawing once the current render has finished, so
+  // curves drawn after the label pass under it. (A stroke halo in the page
+  // colour, the earlier approach, eats into the glyphs on some renderers.)
+  function lift(t) {
+    var svg = t.parentNode;
+    if (!svg || !t.isConnected) return;
+    var b;
+    try { b = t.getBBox(); } catch (e) { return; }
+    if (!b || !b.width) return;
+    var plate = el("rect", { x: b.x - 3, y: b.y - 1, width: b.width + 6, height: b.height + 2, "class": "rv-halo-bg" });
+    svg.appendChild(plate);
+    svg.appendChild(t);
   }
   function linScale(lo, hi, x0, x1) {
     return function (v) { return x0 + (v - lo) / (hi - lo) * (x1 - x0); };

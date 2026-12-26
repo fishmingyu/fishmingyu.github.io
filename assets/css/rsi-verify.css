@@ -31,11 +31,11 @@
   --rv-rule-hi: var(--global-divider-strong);
   --rv-bg: var(--global-bg-color);
   --rv-given: var(--global-surface-hover);       /* quiet fill: what is given or recorded */
-  --rv-acc: #4fd6be;                             /* the one accent */
-  --rv-acc-mid: rgba(79, 214, 190, 0.42);
-  --rv-acc-soft: rgba(79, 214, 190, 0.12);
-  --rv-ref: #6c7787;                             /* baselines and the proposer's share */
-  --rv-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --rv-acc: #0b7d70;                             /* the one accent */
+  --rv-acc-mid: rgba(11, 125, 112, 0.38);
+  --rv-acc-soft: rgba(11, 125, 112, 0.09);
+  --rv-ref: #a4a9b0;                             /* baselines and the proposer's share */
+  --rv-sans: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --rv-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   position: relative;
   width: 100%;
@@ -43,11 +43,11 @@
   margin: 2.5rem 0 2.75rem;
   font-family: var(--rv-sans);
 }
-html[data-theme="light"] .rsiv {
-  --rv-acc: #0c8d7b;
-  --rv-acc-mid: rgba(12, 141, 123, 0.38);
-  --rv-acc-soft: rgba(12, 141, 123, 0.09);
-  --rv-ref: #a4a9b0;
+html[data-theme="dark"] .rsiv {
+  --rv-acc: #5cc7b5;
+  --rv-acc-mid: rgba(92, 199, 181, 0.42);
+  --rv-acc-soft: rgba(92, 199, 181, 0.12);
+  --rv-ref: #6c7787;
 }
 
 /* ---------- frame ---------- */
@@ -133,7 +133,8 @@ html[data-theme="light"] .rsiv {
 }
 
 /* ---------- svg text: sans labels, mono ticks ---------- */
-.rsiv .rv-diagram text { font-family: var(--rv-sans); font-weight: 500; font-variant-numeric: tabular-nums; text-rendering: geometricPrecision; }
+.rsiv .rv-diagram text { font-family: var(--rv-sans); font-weight: 500; }
+.rsiv .rv-diagram text.rv-tick, .rsiv .rv-diagram text.rv-count { font-variant-numeric: tabular-nums; }
 .rsiv .rv-diagram text.rv-tick { font-family: var(--rv-mono); font-size: 11px; font-weight: 400; fill: var(--rv-muted); }
 .rsiv .rv-diagram text.rv-axis { font-size: 11.5px; fill: var(--rv-muted); }
 .rsiv .rv-diagram text.rv-dlabel { font-size: 12px; fill: var(--rv-ink); }
@@ -145,7 +146,7 @@ html[data-theme="light"] .rsiv {
 .rsiv .rv-diagram text.rv-elabel-acc { font-size: 11px; font-weight: 600; fill: var(--rv-acc); }
 .rsiv .rv-diagram text.rv-count { font-family: var(--rv-mono); font-size: 13px; font-weight: 600; fill: var(--rv-ink); }
 .rsiv .rv-diagram text.rv-disc-text { font-size: 10px; font-weight: 700; fill: var(--rv-bg); }
-.rsiv .rv-diagram text.rv-halo { paint-order: stroke fill; stroke: var(--rv-bg); stroke-width: 4px; stroke-linejoin: round; }
+.rsiv .rv-diagram rect.rv-halo-bg { fill: var(--rv-bg); stroke: none; }
 
 /* ---------- lines and arrowheads ---------- */
 .rsiv .mk-ink { fill: var(--rv-ink); }
