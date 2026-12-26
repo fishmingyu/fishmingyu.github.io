@@ -3,14 +3,14 @@ layout: page
 title: Agent Evaluation
 description: Benchmarks for what agents actually have to do — evolve software and remember things.
 category: Agent infrastructure
-importance: 3
+importance: 4
 badge: "ICML '26"
 tags: [benchmarks, memory, evaluation]
-paper: https://arxiv.org/abs/2603.13428
+paper: https://arxiv.org/abs/2602.22769
 website: https://ama-bench.github.io
 image: /assets/img/projects/agent-evaluation.webp
-image_alt: "Commit-, release- and milestone-level task granularity in SWE-Milestone"
-image_caption: "Figure 1 of the [SWE-Milestone paper](https://arxiv.org/abs/2603.13428) (ICML 2026)."
+image_alt: "Memory in reasoning, chatbot and agentic applications: agent trajectories are long streams of observations and actions"
+image_caption: "Figure 1 of the [AMA-Bench paper](https://arxiv.org/abs/2602.22769) (ICML 2026)."
 ---
 
 Two benchmarks built around the same complaint: the standard evaluations
@@ -18,15 +18,9 @@ measure a setting agents are not deployed in.
 
 ### SWE-Milestone — continuous software evolution
 
-Real software is maintained, not written once. SWE-Milestone uses a pipeline
-called **DeepCommit** to reconstruct development milestones from commit logs,
-turning them into streams of milestone-level tasks that require sustained
-system integrity rather than isolated patches.
-
-Evaluating 12 frontier models across 4 agent frameworks, overall performance
-drops from **>80% on isolated tasks to 38.03% in the continuous setting** —
-exposing error propagation and technical-debt accumulation that per-task
-benchmarks cannot see. To appear at ICML 2026.
+Agents are scored on ordered streams of milestones from real release
+histories instead of isolated patches; frontier agents drop from **>80% to
+38.03%**. It has its own [project page]({{ '/projects/swe-milestone/' | relative_url }}).
 
 ### AMA-Bench — long-horizon agent memory
 
