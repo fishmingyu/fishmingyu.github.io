@@ -51,7 +51,6 @@
   year        = {2026},
   abbr        = {NeurIPS-W},
   bibtex_show = {true},
-  selected    = {true},
   arxiv       = {2610.34763},
   abstract    = {Coding agents resend a growing context on every model call, and context policies are usually judged by the prompt tokens they save. But a caching runtime prefills only the tokens after the longest cached prefix, so a shorter prompt can cost more if it rewrites cached history. Our quality-gated protocol splits executed prefill into logical prompt minus reused prefix and measures KV residency, time, and energy. Preloading retrieved context cuts model calls by 35.7% and a GPU-energy proxy by 33.2% against on-demand search, while keeping only the last five observations cuts prompt volume by 33.3% yet raises uncached prefill by 608.5% and fails the quality gate: policies save physical work by shortening the trajectory and multiply it by editing reusable history.}
 }
@@ -162,7 +161,6 @@
   abbr        = {ASPLOS-W},
   note        = {Position paper. Featured on ACM SIGARCH},
   bibtex_show = {true},
-  selected    = {true},
   arxiv       = {2603.10062},
   blog        = {https://www.sigarch.org/multi-agent-memory-from-a-computer-architecture-perspective-visions-and-challenges-ahead/},
   abstract    = {As LLM agents evolve into collaborative multi-agent systems, their memory requirements grow rapidly in complexity. This position paper frames multi-agent memory as a computer architecture problem: we distinguish shared from distributed memory paradigms, propose a three-layer memory hierarchy (I/O, cache, and memory), and identify two protocol gaps -- cache sharing across agents and structured memory access control. We argue that multi-agent memory consistency is the most pressing open challenge ahead.}
